@@ -5,7 +5,7 @@ Two kinds of fact live in this file, and they age very differently:
 - **Stable** — install layout, config file locations, port assignments, auth defaults,
   and the auto-vhost conventions. These have held across Laragon releases and are safe
   to rely on.
-- **Volatile** — the bundled version numbers in the table below. They are one install's
+- **Volatile** — the version numbers in the table below. They are one install's
   snapshot, recorded only to show the *shape* of `bin\<tool>\<tool>-<version>\`.
   Never quote them at a user. Read `ls bin/php` and friends instead.
 
@@ -47,10 +47,12 @@ cafes or shared wifi.
 Point applications at `127.0.0.1` rather than `localhost` when a driver resolves
 `localhost` to a named pipe or to IPv6 `::1` and fails.
 
-## Bundled tooling
+## Tooling present on one install
 
-Everything lives under `bin\<tool>\<tool>-<version>\`. One observed install, as an
-illustration of the layout — **your versions will differ**:
+Everything lives under `bin\<tool>\<tool>-<version>\`. This is **one machine's mix**,
+not a product inventory — some shipped with the distribution, some were quick-added from
+`usr\packages.conf`, some were installed by hand. Nothing on disk records which is which.
+Read as an illustration of layout only; **your set and versions will differ**:
 
 | Tool | Version |
 |---|---|
@@ -60,13 +62,22 @@ illustration of the layout — **your versions will differ**:
 | nginx | 1.28.2 |
 | Node | v24 |
 | Python | 3.13 |
-| PostgreSQL, Redis, Memcached, Mailpit, ngrok, cronical, git | bundled, single version |
+| PostgreSQL, Redis, Memcached, Mailpit, ngrok, cronical, git | single version each. PostgreSQL is quick-addable, so its presence says nothing about the edition |
 | composer | `bin\composer\composer.bat` |
 | wp-cli | `bin\wp-cli\wp.bat` (+ `wp-cli.phar`) |
 | GUI clients | HeidiSQL, DBeaver, Notepad++, cmder |
 
-`composer` is normally on PATH; `wp` often is not — invoke `bin\wp-cli\wp.bat`
-by absolute path, or run the phar under an explicit PHP binary.
+**wp-cli is not part of stock Laragon.** It does not appear in `usr\packages.conf`, so
+where present it was added by hand. Do not assume it exists; check `bin\wp-cli\`.
+
+Shell gotcha: it ships as `wp.bat`. With `bin\wp-cli` on PATH, bare `wp` resolves in cmd
+and PowerShell but **not** in Git Bash, which does not treat `.bat` as executable for a
+bare name — use `wp.bat` there. `which wp` returning nothing in Git Bash therefore does
+not mean wp-cli is missing; it is a false negative.
+
+Under recent PHP, wp-cli's bundled `react/promise` emits a deprecation notice on every
+invocation. Harmless, but it lands on stdout/stderr ahead of real output — strip it
+before parsing wp-cli results.
 
 ## PHP wiring
 
@@ -126,6 +137,7 @@ shows no 443 vhost.
 | `usr\laragon.ini` | preferences; `DocumentRootList` can hold **multiple** doc roots outside `www\`, so a site may not live under `C:\laragon\www` at all. Contains plaintext third-party tokens. |
 | `usr\sites.conf` | Quick-app templates — `AutoCreateDatabase=true`, plus `WordPress=<tarball url>`, `Laravel=composer create-project ...`, `Symfony=...`. Add your own `Name=command %s` lines to extend the right-click "Quick app" menu. |
 | `usr\Procfile` | auto-run companion processes on Laragon start: `Name: autorun <cmd> PWD=<dir> ENV=val env_file=<path>`. The place to hook a queue worker or a vite dev server into stack startup. |
+| `usr\packages.conf` | catalog of quick-addable packages (PHP/Apache/nginx/MySQL/PostgreSQL/node/go/phpMyAdmin/DBeaver/VS Code/pocketbase). User-editable, so it is neither an inventory of what is installed nor a limit on what can be. |
 | `usr\tpl\` | templates used when generating vhosts |
 
 Because `DocumentRootList` may point elsewhere, never assume a project path from its
