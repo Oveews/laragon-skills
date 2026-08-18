@@ -1,6 +1,6 @@
 ---
 name: laragon
-description: Use when working with a local Laragon dev stack on Windows - creating or debugging .test sites, switching PHP versions, editing Apache/nginx vhosts, connecting to MySQL/PostgreSQL/Redis/Memcached, using composer/wp-cli/node from the install, reading Mailpit, or when a local site returns 404/500/connection-refused. Triggers on "laragon", ".test site", "local vhost", "which php is apache using", "C:\laragon".
+description: Use when working with a local Laragon dev stack on Windows - creating or debugging .test sites, switching PHP versions, editing Apache/nginx vhosts, connecting to MySQL/PostgreSQL/Redis/Memcached, using composer/wp-cli/node from the install, reading Mailpit, running WordPress/wp-cli locally, or when a local site returns 404/500/connection-refused. Triggers on "laragon", ".test site", "local vhost", "which php is apache using", "C:\laragon".
 ---
 
 # Laragon
@@ -53,7 +53,18 @@ ls "$LARAGON/etc/apache2/sites-enabled"                   # active vhosts
 netstat -ano | grep LISTENING | grep -E ':(80|443|3306|5432|6379|1025|8025|11211)\b'
 ```
 
-See `references/stack.md` for the full layout, ports, and credentials.
+Or run the bundled audit, which does all of the above plus dead-path and vhost checks:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts/doctor.ps1
+```
+
+It is read-only, prints no secrets, and exits non-zero on a real failure.
+
+Further reading:
+
+- `references/stack.md` — layout, ports, auth defaults, config file map
+- `references/wordpress.md` — wp-cli, wp_mail/Mailpit, multisite, imported databases
 
 ## Directory model
 
